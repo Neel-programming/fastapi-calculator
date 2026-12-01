@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Log in | FastAPI Calculator</title>
+    <link rel="stylesheet" href="/static/css/auth.css">
+    <!-- defer runs the scripts after the page is built, in this order. -->
+    <script src="/static/js/auth.js" defer></script>
+    <script src="/static/js/login.js" defer></script>
+</head>
+<body>
+    <nav>
+        <a href="/">Calculator</a>
+        <a href="/register">Register</a>
+        <a href="/login" aria-current="page">Log in</a>
+    </nav>
+
+    <main>
+        <h1>Log in</h1>
+        <p class="subtitle">Use the email and password you registered with.</p>
+
+        <!-- novalidate turns off the browser's own popups, so login.js
+             can show its messages in #message instead. -->
+        <form id="login-form" novalidate>
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" required>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password"
+                       autocomplete="current-password" required>
+            </div>
+
+            <button type="submit">Log in</button>
+        </form>
+
+        <!-- Shown instead of the form once a valid token is saved. -->
+        <div id="session" hidden>
+            <p id="welcome"></p>
+            <button id="logout" type="button" class="secondary">Log out</button>
+        </div>
+
+        <div id="message" class="message" aria-live="polite" hidden></div>
+
+        <p class="switch">New here? <a href="/register">Create an account</a></p>
+    </main>
+</body>
+</html>

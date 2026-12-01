@@ -1,0 +1,165 @@
+/* Shared styles for the register and login pages. */
+
+:root {
+    --text: #1f2933;
+    --muted: #52606d;
+    --border: #cbd2d9;
+    --page: #f5f7fa;
+    --accent: #2563eb;
+    --accent-dark: #1d4ed8;
+    --error: #b42318;
+    --error-bg: #fef3f2;
+    --success: #067647;
+    --success-bg: #ecfdf3;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* Keep hidden elements hidden even if another rule sets display. */
+[hidden] {
+    display: none !important;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    color: var(--text);
+    background: var(--page);
+}
+
+nav {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    padding: 16px;
+}
+
+nav a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+}
+
+nav a[aria-current="page"] {
+    color: var(--text);
+    font-weight: bold;
+}
+
+main {
+    max-width: 420px;
+    margin: 16px auto 40px;
+    padding: 32px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: 1.6rem;
+}
+
+.subtitle {
+    margin: 0 0 24px;
+    color: var(--muted);
+}
+
+.field {
+    margin-bottom: 16px;
+}
+
+label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: bold;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    font-size: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+}
+
+/* register.js and login.js set aria-invalid on fields that fail validation. */
+input[aria-invalid="true"] {
+    border-color: var(--error);
+}
+
+.hint {
+    margin: 6px 0 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
+button {
+    width: 100%;
+    padding: 11px;
+    font-size: 1rem;
+    color: #fff;
+    background: var(--accent);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--accent-dark);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+button.secondary {
+    color: var(--accent);
+    background: #fff;
+    border: 1px solid var(--accent);
+}
+
+.message {
+    margin-top: 16px;
+    padding: 12px;
+    border-radius: 6px;
+}
+
+.message.error {
+    color: var(--error);
+    background: var(--error-bg);
+}
+
+.message.success {
+    color: var(--success);
+    background: var(--success-bg);
+}
+
+.message ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.switch {
+    margin: 20px 0 0;
+    text-align: center;
+    color: var(--muted);
+}
+
+/* On phone-sized screens, keep a gap between the card and the screen edges. */
+@media (max-width: 480px) {
+    main {
+        margin: 8px 12px 32px;
+        padding: 24px;
+    }
+}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Register | FastAPI Calculator</title>
+    <link rel="stylesheet" href="/static/css/auth.css">
+    <!-- defer runs the scripts after the page is built, in this order. -->
+    <script src="/static/js/auth.js" defer></script>
+    <script src="/static/js/register.js" defer></script>
+</head>
+<body>
+    <nav>
+        <a href="/">Calculator</a>
+        <a href="/register" aria-current="page">Register</a>
+        <a href="/login">Log in</a>
+    </nav>
+
+    <main>
+        <h1>Create an account</h1>
+        <p class="subtitle">Register to save your calculations.</p>
+
+        <!-- novalidate turns off the browser's own popups, so register.js
+             can show every problem in #message instead. -->
+        <form id="register-form" novalidate>
+            <div class="field">
+                <label for="username">Username</label>
+                <input id="username" name="username" type="text" autocomplete="username"
+                       minlength="3" maxlength="50" required>
+            </div>
+
+            <div class="field">
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" autocomplete="email" required>
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" autocomplete="new-password"
+                       minlength="8" aria-describedby="password-hint" required>
+                <p id="password-hint" class="hint">At least 8 characters.</p>
+            </div>
+
+            <div class="field">
+                <label for="confirm_password">Confirm password</label>
+                <input id="confirm_password" name="confirm_password" type="password"
+                       autocomplete="new-password" required>
+            </div>
+
+            <button type="submit">Create account</button>
+        </form>
+
+        <div id="message" class="message" aria-live="polite" hidden></div>
+
+        <p class="switch">Already have an account? <a href="/login">Log in</a></p>
+    </main>
+</body>
+</html>

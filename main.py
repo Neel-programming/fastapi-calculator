@@ -6,6 +6,7 @@ import uvicorn
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, Field, field_validator
 
@@ -23,12 +24,12 @@ logger = logging.getLogger(__name__)
 app = FastAPI(
     title="FastAPI Calculator",
     description=(
-        "Register, log in to get a JWT, then click **Authorize** and paste the token "
-        "to use the calculation routes."
+        "Register, log in with your email to get a JWT, then click **Authorize** and "
+        "paste the token to use the calculation routes."
     ),
     version="1.0.0",
     openapi_tags=[
-        {"name": "Users", "description": "Register and log in."},
+        {"name": "Users", "description": "Register, log in with your email, and see who is logged in."},
         {"name": "Calculations", "description": "Browse, Read, Edit, Add, and Delete your calculations. Requires a token."},
         {"name": "Calculator", "description": "Stateless arithmetic used by the web page."},
         {"name": "Health", "description": "Used by the Docker health check."},
@@ -45,6 +46,9 @@ logger.info("Calculator API started.")
 
 # Setup templates directory
 templates = Jinja2Templates(directory="templates")
+
+# Serve the CSS and JavaScript files the pages load, under /static
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 
 # Pydantic model for request data
@@ -97,6 +101,22 @@ async def read_root(request: Request):
     """
     logger.info("Serving calculator homepage.")
     return templates.TemplateResponse(request, "index.html")
+
+
+@app.get("/register", include_in_schema=False)
+async def register_page(request: Request):
+    """
+    Serve the registration page. Its form posts to /users/register.
+    """
+    return templates.TemplateResponse(request, "register.html")
+
+
+@app.get("/login", include_in_schema=False)
+async def login_page(request: Request):
+    """
+    Serve the login page. Its form posts to /users/login.
+    """
+    return templates.TemplateResponse(request, "login.html")
 
 
 @app.get("/health", tags=["Health"])

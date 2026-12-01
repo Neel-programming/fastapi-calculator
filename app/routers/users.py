@@ -1,4 +1,4 @@
-"""User registration and login routes."""
+"""User registration, login, and current-user routes."""
 
 import logging
 
@@ -7,7 +7,13 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.auth import DUMMY_HASH, create_access_token, hash_password, verify_password
+from app.auth import (
+    DUMMY_HASH,
+    create_access_token,
+    get_current_user,
+    hash_password,
+    verify_password,
+)
 from app.database import get_db
 from app.models import User
 from app.schemas import Token, UserCreate, UserLogin, UserRead
@@ -46,22 +52,32 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
 @router.post(
     "/login",
     response_model=Token,
-    responses={401: {"description": "Wrong username or password"}},
+    responses={401: {"description": "Wrong email or password"}},
 )
 def login(credentials: UserLogin, db: Session = Depends(get_db)):
-    """Check the password and return a JWT access token that lasts 30 minutes."""
-    user = db.scalar(select(User).where(User.username == credentials.username))
+    """Check the email and password and return a JWT access token that lasts 30 minutes."""
+    user = db.scalar(select(User).where(User.email == credentials.email))
 
-    # Unknown usernames still run a bcrypt check, and both failures get the same
-    # message, so an attacker cannot tell which usernames exist.
+    # Unknown emails still run a bcrypt check, and both failures get the same
+    # message, so an attacker cannot tell which emails have accounts.
     stored_hash = user.password_hash if user else DUMMY_HASH
     if not verify_password(credentials.password, stored_hash) or user is None:
-        logger.warning("Failed login for %s", credentials.username)
+        logger.warning("Failed login for %s", credentials.email)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid username or password.",
+            detail="Invalid email or password.",
             headers={"WWW-Authenticate": "Bearer"},
         )
 
     logger.info("User logged in: %s", user.username)
     return Token(access_token=create_access_token(user.id))
+
+
+@router.get(
+    "/me",
+    response_model=UserRead,
+    responses={401: {"description": "Missing, invalid, or expired token"}},
+)
+def read_current_user(user: User = Depends(get_current_user)):
+    """Return the logged-in user. The login page calls this to check its saved token."""
+    return user

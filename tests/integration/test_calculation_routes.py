@@ -34,7 +34,7 @@ def register_and_login(username):
     client.post("/users/register", json={
         "username": username, "email": f"{username}@example.com", "password": password,
     })
-    response = client.post("/users/login", json={"username": username, "password": password})
+    response = client.post("/users/login", json={"email": f"{username}@example.com", "password": password})
     return {"Authorization": f"Bearer {response.json()['access_token']}"}
 
 

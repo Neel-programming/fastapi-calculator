@@ -2,15 +2,28 @@
 
 from datetime import datetime
 from enum import Enum
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    Field,
+    field_validator,
+    model_validator,
+)
+
+# A valid email, converted to lowercase. Neel@Example.com and neel@example.com
+# are the same address, so emails are stored and looked up in lowercase.
+Email = Annotated[EmailStr, AfterValidator(str.lower)]
 
 
 class UserCreate(BaseModel):
     """Incoming data for registering a new user."""
 
     username: str = Field(..., min_length=3, max_length=50)
-    email: EmailStr
+    email: Email
     password: str = Field(..., min_length=8, max_length=72)
 
     @field_validator("password")
@@ -23,9 +36,9 @@ class UserCreate(BaseModel):
 
 
 class UserLogin(BaseModel):
-    """Credentials for logging in."""
+    """Credentials for logging in. Users log in with their email, not their username."""
 
-    username: str = Field(..., min_length=1, max_length=50)
+    email: Email
     password: str = Field(..., min_length=1, max_length=72)
 
 

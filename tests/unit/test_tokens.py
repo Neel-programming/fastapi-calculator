@@ -72,26 +72,34 @@ def test_editing_a_token_breaks_its_signature():
 
 
 def test_dummy_hash_never_matches():
-    """The hash used for unknown usernames does not accept ordinary passwords."""
+    """The hash used for unknown emails does not accept ordinary passwords."""
     assert verify_password("supersecret123", DUMMY_HASH) is False
 
 
 # ---------- Login and registration schemas ----------
 
 def test_user_login_accepts_credentials():
-    """Username and password are all login needs."""
-    login = UserLogin(username="neel", password="supersecret123")
-    assert login.username == "neel"
+    """Email and password are all login needs."""
+    login = UserLogin(email="neel@example.com", password="supersecret123")
+    assert login.email == "neel@example.com"
+
+
+def test_emails_are_converted_to_lowercase():
+    """Login and registration both lowercase the email, so capitalization never matters."""
+    login = UserLogin(email="Neel@Example.COM", password="supersecret123")
+    user = UserCreate(username="neel", email="Neel@Example.COM", password="supersecret123")
+    assert login.email == user.email == "neel@example.com"
 
 
 @pytest.mark.parametrize("payload", [
-    {"username": "neel"},
+    {"email": "neel@example.com"},
     {"password": "supersecret123"},
-    {"username": "", "password": "supersecret123"},
-    {"username": "neel", "password": ""},
+    {"email": "", "password": "supersecret123"},
+    {"email": "neel", "password": "supersecret123"},
+    {"email": "neel@example.com", "password": ""},
 ])
-def test_user_login_rejects_missing_fields(payload):
-    """Both fields are required and cannot be empty."""
+def test_user_login_rejects_missing_or_invalid_fields(payload):
+    """Both fields are required, the email must be valid, and the password cannot be empty."""
     with pytest.raises(ValidationError):
         UserLogin(**payload)
 
